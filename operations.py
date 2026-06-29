@@ -1,4 +1,6 @@
-all_operations = ("+", "-", "*", "/", "//", "**")
+all_operations = ["+", "-", "*", "/", "//", "**"]
+
+relevance_operations = ["*", "/", "//", "**"]
 
 
 def split_numbers(string: str):
@@ -73,20 +75,56 @@ def clear_operations_in_string(string: str):
     return output
 
 
+def sort_operations_by_relevance(operations: list):
+    index = 0
+    list_indexes = []
+    for operator in operations:
+        if operator in relevance_operations:
+            list_indexes.append(index)
+        index += 1
+    return list_indexes
+
+
 def counting(string: str):
     if len(string) == 0:
-        return "[Error]: Запрос пустой."
+        raise Exception("Запрос пустой.")
     if not str(clear_operations_in_string(string)).isdigit():
-        return "[Error]: Запрещенно вводить буквы!"
+        raise Exception("Запрещенно вводить буквы!")
     list_numbers = split_numbers(string)
     if None in list_numbers:
-        return "[Error]: Вы пропустили одно или несколько чисел"
+        raise Exception("Вы пропустили одно или несколько чисел.")
+
     list_operations = split_operations(string)
+
+    relevance_operators = sort_operations_by_relevance(list_operations)
+
+    if len(relevance_operators) > 0:
+        for y in range(len(relevance_operators)):
+            idx = relevance_operators[y]
+            op = list_operations[idx]
+
+            if op == "*":
+                result = int(list_numbers[idx]) * int(list_numbers[idx + 1])
+            elif op == "/":
+                result = int(list_numbers[idx]) / int(list_numbers[idx + 1])
+            elif op == "**":
+                result = int(list_numbers[idx]) ** int(list_numbers[idx + 1])
+            elif op == "//":
+                result = int(list_numbers[idx]) // int(list_numbers[idx + 1])
+
+            list_numbers[idx] = str(result)
+            list_numbers.pop(idx + 1)
+            list_operations.pop(idx)
+
+            # Обновляем оставшиеся индексы, так как списки сдвинулись
+            for z in range(y + 1, len(relevance_operators)):
+                if relevance_operators[z] > idx:
+                    relevance_operators[z] -= 1
 
     len_numbers = len(list_numbers)
     len_operations = len(list_operations) + 1
     if len_numbers != len_operations:
-        return "[Error]: Неправильное вражение"
+        raise Exception("Неправильное выражение")
 
     output = list_numbers[0]
     i = 0
@@ -105,3 +143,23 @@ def counting(string: str):
             output = int(output) ** int(list_numbers[i + 1])
         i += 1
     return output
+
+
+def search_skob(string: str):
+    if "(" in string and ")" in string:
+
+        while "(" in string and ")" in string:
+            close = string.index(")")
+            openn = string[:close].rindex("(")
+            str_skob = string[openn + 1 : close]
+            value = counting(str_skob)
+            string = string.replace(f"({str_skob})", str(value))
+
+        return counting(string)
+
+    elif ")" in string and "(" not in string or "(" in string and ")" not in string:
+        raise Exception(
+            "Ошибка в логике скобок, скорее всего вы пропустили закрывающую, или открывающую."
+        )
+    else:
+        return counting(string)

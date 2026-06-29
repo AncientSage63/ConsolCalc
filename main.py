@@ -1,5 +1,8 @@
 from operations import *
 
 while True:
-    input_user = input("Введите пример >>> ")
-    print(f"\nВывод >>> {counting(input_user)}\n")
+    try:
+        input_user = input("Введите пример >>> ")
+        print(f"\nВывод >>> {search_skob(input_user)}\n")
+    except Exception as e:
+        print(f"[FATAL ERROR]: {e}")
