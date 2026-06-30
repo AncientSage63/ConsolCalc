@@ -185,4 +185,34 @@ def save_in_history(sample: str, result: str, date: str, time: str):
     with open(path_to_history, 'w', encoding="utf-8") as f:
         json.dump(history, f, indent=4, ensure_ascii=False)
 
+
+def print_history():
+    os.system("cls || clear")
+    if len(history) > 0:
+        print("=======================История=======================\n")
+        for d in history:
+            print(f"● [{d[3]} - {d[2]}]: {d[0]} = {d[1]}\n")
+        print("=====================================================\n\n")
+    else:
+        print("● История пустая\n")
+    input("Нажмите Enter, чтобы закрыть историю >>> ")
+    os.system("cls || clear")
+
+    if len(history) > 0:
+        print("=======================История=======================\n")
+
+        i = 0
+        list_history = list()
+        for dd in reversed(history):
+            if i < 5:
+                list_history.append(dd)
+            else:
+                break
+            i += 1
+        
+        for d in reversed(list_history):
+            print(f"● [{d[3]} - {d[2]}]: {d[0]} = {d[1]}\n")
+        print("=====================================================\n\n")
+
+
 history = load_history()
