@@ -1,8 +1,34 @@
 from operations import *
+import argparse
 
-while True:
-    try:
-        input_user = input("Введите пример >>> ")
-        print(f"\nВывод >>> {search_skob(input_user)}\n")
-    except Exception as e:
-        print(f"[FATAL ERROR]: {e}")
+parser = argparse.ArgumentParser(description="Консольный калькулятор")
+
+parser.add_argument("expression", nargs="?", help="Выражение для вычисления, например '2+2'")
+
+args = parser.parse_args()
+
+if args.expression:
+    print(search_skob(args.expression))
+
+else:
+    os.system("clear || cls")
+    print("Для выхода используйте команду exit (.exit /exit)\n")
+    if len(history) > 0:
+        print("=======================История=======================\n")
+        i = 0
+        for d in reversed(history):
+            if i < 5:
+                print(f"● [{d[3]} - {d[2]}]: {d[0]} = {d[1]}\n")
+            else:
+                break
+            i += 1
+        print("=====================================================\n\n")
+
+    while True:
+        try:
+            input_user = input("Введите пример >>> ")
+            if input_user == "exit" or input_user == ".exit" or input_user == "/exit":
+                break
+            print(f"\nВывод >>> {search_skob(input_user)}\n")
+        except Exception as e:
+            print(f"[FATAL ERROR]: {e}")

@@ -1,3 +1,6 @@
+import json, os, datetime
+path_to_history = os.path.join(os.path.dirname(__file__), "history.json")
+
 all_operations = ["+", "-", "*", "/", "//", "**"]
 
 relevance_operations = ["*", "/", "//", "**"]
@@ -147,19 +150,39 @@ def counting(string: str):
 
 def search_skob(string: str):
     if "(" in string and ")" in string:
-
+        sample = string
         while "(" in string and ")" in string:
             close = string.index(")")
             openn = string[:close].rindex("(")
             str_skob = string[openn + 1 : close]
             value = counting(str_skob)
             string = string.replace(f"({str_skob})", str(value))
-
-        return counting(string)
+        result = counting(string)
+        save_in_history(sample, str(result), datetime.datetime.now().strftime("%d.%m.%Y"), datetime.datetime.now().strftime("%H:%M:%S"))
+        return result
 
     elif ")" in string and "(" not in string or "(" in string and ")" not in string:
         raise Exception(
             "Ошибка в логике скобок, скорее всего вы пропустили закрывающую, или открывающую."
         )
     else:
-        return counting(string)
+        result = counting(string)
+        save_in_history(string, str(result), datetime.datetime.now().strftime("%d.%m.%Y"), datetime.datetime.now().strftime("%H:%M:%S"))
+        return result
+
+
+def load_history():
+    try:
+        with open(path_to_history, 'r', encoding="utf-8") as f:
+            history = json.load(f)
+        return history
+    except (json.JSONDecodeError, FileNotFoundError):
+        return list()
+
+
+def save_in_history(sample: str, result: str, date: str, time: str):
+    history.append((sample, result, date, time))
+    with open(path_to_history, 'w', encoding="utf-8") as f:
+        json.dump(history, f, indent=4, ensure_ascii=False)
+
+history = load_history()
