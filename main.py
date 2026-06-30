@@ -12,7 +12,7 @@ if args.expression:
 
 else:
     os.system("clear || cls")
-    print("Для выхода используйте команду exit (также можно .exit /exit)\n")
+    print("Для выхода используйте команду exit (также можно .exit /exit)")
     print("Для просмотра всей истории используйте команду history (также можно .history или /history)\n")
     if len(history) > 0:
         print("=======================История=======================\n")
